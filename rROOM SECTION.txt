@@ -1,0 +1,29 @@
+#include <LiquidCrystal.h>
+const int rs = 5, en = 18, d4 = 19, d5 = 21, d6 = 22, d7 = 32;
+LiquidCrystal lcd(rs, en, d4, d5, d6, d7);
+String rec;
+void setup() {
+  Serial.begin(9600);
+  Serial2.begin(9600);
+  lcd.begin(16, 2);
+}
+
+void loop() {
+  if (Serial2.available()) {
+    rec = Serial2.readString();
+    
+  }
+  if (rec == "2700AED0643D") {
+    Serial.println('a');
+    lcd.setCursor(0, 0);
+    lcd.print("Room 1    ");
+  }
+  if (rec == "2700AED1431B") {
+    Serial.println('b');
+    lcd.setCursor(0, 0);
+    lcd.print("Room 2    ");
+  }
+
+  delay(1000);
+  rec = "****************";
+}

@@ -1,0 +1,392 @@
+#include <HTTPClient.h>
+#include <WiFi.h>
+#include <ArduinoJson.h>
+#include <LiquidCrystal.h>
+int rs = 5, en = 18, d4 = 19, d5 = 21, d6 = 22, d7 = 23;
+LiquidCrystal lcd(rs, en, d4, d5, d6, d7);
+int RELAY1 = 2;
+int RELAY2 = 15;
+int RELAY3 = 13;
+int RELAY4 = 12;
+int T, IR1;
+int IR = 36;
+int pin = 33;
+int c = 0;
+int d, z, k;
+int ECHOpin = 26;  //P7
+int TRIGpin = 25;  //P8
+long duration;
+int distance;
+char a;
+String sensor1_status;
+String sensor2_status;
+String sensor3_status;
+String sensor4_status;
+String sensor5_status;
+String sensor6_status;
+String sensor7_status;
+String sensor8_status;
+String sms_status;
+void setup() {
+  lcd.begin(16, 2);
+  pinMode(2, OUTPUT);
+  pinMode(15, OUTPUT);
+  pinMode(13, OUTPUT);
+  pinMode(12, OUTPUT);
+  pinMode(IR, INPUT);
+  pinMode(pin, OUTPUT);
+  digitalWrite(2, LOW);
+  digitalWrite(15, LOW);
+  digitalWrite(13, LOW);
+  digitalWrite(12, LOW);
+  digitalWrite(pin, LOW);
+  Serial.begin(9600);
+  pinMode(TRIGpin, OUTPUT);
+  pinMode(ECHOpin, INPUT);
+  WiFi.begin("iotbegin448", "iotbegin448");  //WiFi connection
+  while (WiFi.status() != WL_CONNECTED) {
+    lcd.setCursor(0, 0);
+    lcd.print("Connecting to  ");
+    lcd.setCursor(0, 1);
+    lcd.print("     iotbegin448");
+    //Serial.println("Waiting for Wi-Fi connection");
+  }
+  lcd.clear();
+  //Serial.println("Wi-Fi connected");
+  lcd.setCursor(0, 1);
+  lcd.println("Wi-Fi connected     ");
+  delay(1000);
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("    MEDICINE    ");
+  lcd.setCursor(0, 1);
+  lcd.print("DELIVERING ROBOT");
+  delay(3000);
+  lcd.clear();
+}
+void loop() {
+
+  IR1 = (1 - digitalRead(IR));
+  if (Serial.available()) {
+    a = Serial.read();
+    Serial.println(a);
+  }
+
+  if (a == 'a') {
+    Serial.println("room 1");
+    //FORWARD....................
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    delay(1500);
+    ultra();
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    delay(1500);
+    ultra();
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    delay(1500);
+    ultra();
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    delay(1000);
+    ultra();
+    //RIGHT........................
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, LOW);
+    digitalWrite(12, HIGH);
+    delay(11000);
+    ultra();
+    //FORWARD....................
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    delay(2000);
+    ultra();
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    delay(2000);
+    ultra();
+    d = 1;
+    z = 1;
+    digitalWrite(2, LOW);
+    digitalWrite(15, LOW);
+    digitalWrite(13, LOW);
+    digitalWrite(12, LOW);
+    delay(1000);
+  }
+
+  if (a == 'b') {
+    Serial.println("room 2");
+    //FORWARD....................
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    delay(1500);
+    ultra();
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    delay(1500);
+    ultra();
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    delay(1000);
+    ultra();
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    delay(1000);
+    ultra();
+    //RIGHT........................
+    digitalWrite(2, LOW);
+    digitalWrite(15, HIGH);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    delay(11000);
+    ultra();
+    //FORWARD....................
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    delay(2000);
+    ultra();
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    delay(2000);
+    ultra();
+    d = 1;
+    z = 2;
+    digitalWrite(2, LOW);
+    digitalWrite(15, LOW);
+    digitalWrite(13, LOW);
+    digitalWrite(12, LOW);
+    delay(1000);
+  }
+
+  if (d == 1) {
+    IR1 = (1 - digitalRead(IR));
+    lcd.setCursor(0, 0);
+    lcd.print("IR=");
+    lcd.print(IR1);
+    lcd.print("          ");
+    digitalWrite(pin, HIGH);
+    delay(3000);
+    digitalWrite(pin, LOW);
+    while ((IR1 == 1) && (T < 20)) {
+      IR1 = (1 - digitalRead(IR));
+      T = T + 1;
+      lcd.setCursor(0, 0);
+      lcd.print("IR : ");
+      lcd.print(IR1);
+      lcd.print("          ");
+      lcd.setCursor(8, 0);
+      lcd.print("T : ");
+      lcd.print(T);
+      lcd.print("          ");
+      delay(1000);
+      lcd.setCursor(0, 1);
+      lcd.print("  TAKE TABLET   ");
+      Serial.println(T);
+      if (IR1 == 0) {
+        c = 1;
+      }
+    }
+    digitalWrite(pin, LOW);
+    lcd.setCursor(0, 1);
+    lcd.print("                       ");
+
+    if (c == 1) {
+      sensor1_status = "MEDICINE TAKEN";
+      k = 1;
+      iot();
+    } else {
+      sensor1_status = "MEDICINE NOT TAKEN";
+      k = 1;
+      iot();
+    }
+  }
+  if ((k == 1) && (z == 1)) {
+    digitalWrite(2, LOW);
+    digitalWrite(15, HIGH);
+    digitalWrite(13, LOW);
+    digitalWrite(12, HIGH);
+    delay(5000);
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, LOW);
+    digitalWrite(12, HIGH);
+    delay(11000);
+    digitalWrite(2, LOW);
+    digitalWrite(15, HIGH);
+    digitalWrite(13, LOW);
+    digitalWrite(12, HIGH);
+    delay(7000);
+    digitalWrite(2, LOW);
+    digitalWrite(15, LOW);
+    digitalWrite(13, LOW);
+    digitalWrite(12, LOW);
+  }
+  if ((k == 1) && (z == 2)) {
+    digitalWrite(2, LOW);
+    digitalWrite(15, HIGH);
+    digitalWrite(13, LOW);
+    digitalWrite(12, HIGH);
+    delay(5000);
+    digitalWrite(2, LOW);
+    digitalWrite(15, HIGH);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    delay(11000);
+    digitalWrite(2, LOW);
+    digitalWrite(15, HIGH);
+    digitalWrite(13, LOW);
+    digitalWrite(12, HIGH);
+    delay(7000);
+    digitalWrite(2, LOW);
+    digitalWrite(15, LOW);
+    digitalWrite(13, LOW);
+    digitalWrite(12, LOW);
+  }
+  iot1();
+}
+
+void iot() {
+  if (WiFi.status() == WL_CONNECTED) {
+    DynamicJsonDocument jsonBuffer(JSON_OBJECT_SIZE(3) + 300);
+    JsonObject root = jsonBuffer.to<JsonObject>();
+    root["sensor1"] = sensor1_status;
+    root["sensor2"] = sensor2_status;
+    root["sensor3"] = sensor3_status;
+    root["sensor4"] = sensor4_status;
+    root["sensor5"] = sensor5_status;
+    root["sensor6"] = sensor6_status;
+    root["sensor7"] = sensor7_status;
+    root["sensor8"] = sensor8_status;
+    root["sms"] = sms_status;
+    String json;
+    serializeJson(jsonBuffer, json);
+    if (sensor1_status != "null") {
+      HTTPClient http;                                   //Declare object of class HTTPClient
+      http.begin("http://iotbegineer.com/api/sensors");  //Specify request destination
+      http.addHeader("username", "iotbegin448");         //Specify content-type header
+      http.addHeader("Content-Type", "application/json");
+      int httpCode = http.POST(json);     //Send the request
+      String payload = http.getString();  //Get the response payload
+      http.end();                         //Close connection
+      delay(2000);
+    }
+  }
+  lcd.clear();
+  c = 0;
+}
+void ultra() {
+  digitalWrite(TRIGpin, LOW);
+  delayMicroseconds(4);
+  digitalWrite(TRIGpin, HIGH);
+  delayMicroseconds(15);
+  digitalWrite(TRIGpin, LOW);
+  duration = pulseIn(ECHOpin, HIGH);
+  distance = duration * (0.034 / 2);
+  lcd.setCursor(8, 0);
+  lcd.print("D: ");
+  lcd.print(distance);
+  lcd.print("  ");
+  while (distance < 10) {
+    digitalWrite(2, LOW);
+    digitalWrite(15, LOW);
+    digitalWrite(13, LOW);
+    digitalWrite(12, LOW);
+    digitalWrite(TRIGpin, LOW);
+    delayMicroseconds(4);
+    digitalWrite(TRIGpin, HIGH);
+    delayMicroseconds(15);
+    digitalWrite(TRIGpin, LOW);
+    duration = pulseIn(ECHOpin, HIGH);
+    distance = duration * (0.034 / 2);
+    lcd.setCursor(8, 0);
+    lcd.print("D: ");
+    lcd.print(distance);
+    lcd.print("  ");
+  }
+}
+
+void iot1() {
+  HTTPClient http;                                   //Declare object of class HTTPClient
+  http.begin("http://iotbegineer.com/api/devices");  //Specify request destination
+  http.addHeader("username", "iotbegin448");         //Specify content-type header
+  int httpCode = http.GET();
+  String payload = http.getString();  //Get the response payload
+  //Serial.println(httpCode);   //Print HTTP return code
+  //Serial.println(payload);    //Print request response payload
+  http.end();  //Close connection
+  StaticJsonDocument<300> parseload;
+  deserializeJson(parseload, payload);
+  //Serial.println();
+  JsonObject load_data = parseload["data"];
+  String device1_status = load_data["device1"];
+  String device2_status = load_data["device2"];
+  String device3_status = load_data["device3"];
+  String device4_status = load_data["device4"];
+  String device5_status = load_data["device5"];
+  String device6_status = load_data["device6"];
+
+  if ((device1_status == "1") && (device2_status == "0") && (device3_status == "0") && (device4_status == "0")) {
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    ultra();
+    // lcd.setCursor(0, 0);
+    // lcd.print("FORWARD     ");
+  } else if ((device1_status == "0") && (device2_status == "1") && (device3_status == "0") && (device4_status == "0")) {
+    digitalWrite(2, LOW);
+    digitalWrite(15, HIGH);
+    digitalWrite(13, LOW);
+    digitalWrite(12, HIGH);
+    ultra();
+    //  lcd.setCursor(0, 0);
+    //  lcd.print("BACKWARD     ");
+  } else if ((device1_status == "0") && (device2_status == "0") && (device3_status == "1") && (device4_status == "0")) {
+    digitalWrite(2, LOW);
+    digitalWrite(15, HIGH);
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    // lcd.setCursor(0, 0);
+    // lcd.print("LEFT      ");
+
+  } else if ((device1_status == "0") && (device2_status == "0") && (device3_status == "0") && (device4_status == "1")) {
+    digitalWrite(2, HIGH);
+    digitalWrite(15, LOW);
+    digitalWrite(13, LOW);
+    digitalWrite(12, HIGH);
+    // lcd.setCursor(0, 0);
+    // lcd.print("RIGHT       ");
+
+  } else {
+    digitalWrite(2, LOW);
+    digitalWrite(15, LOW);
+    digitalWrite(13, LOW);
+    digitalWrite(12, LOW);
+  }
+}
